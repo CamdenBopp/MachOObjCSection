@@ -369,12 +369,16 @@ extension ObjCMethodList {
             in: machO
         )
 
-        let imp = resolvedOffset(
-            base: entryOffset,
-            relative: relativeIndirect.imp.offset,
-            adjustment: 8,
-            in: machO
-        ) ?? 0
+        let imp: UInt64 = if relativeIndirect.imp.isNull {
+            0
+        } else {
+            resolvedOffset(
+                base: entryOffset,
+                relative: relativeIndirect.imp.offset,
+                adjustment: 8,
+                in: machO
+            ) ?? 0
+        }
 
         return ObjCMethod(
             name: resolveString(
@@ -432,12 +436,16 @@ extension ObjCMethodList {
             )
         }
 
-        let imp = resolvedOffset(
-            base: entryOffset,
-            relative: relativeDirect.imp.offset,
-            adjustment: 8,
-            in: machO
-        ) ?? 0
+        let imp: UInt64 = if relativeDirect.imp.isNull {
+            0
+        } else {
+            resolvedOffset(
+                base: entryOffset,
+                relative: relativeDirect.imp.offset,
+                adjustment: 8,
+                in: machO
+            ) ?? 0
+        }
 
         return ObjCMethod(
             name: nameOffset.map {
