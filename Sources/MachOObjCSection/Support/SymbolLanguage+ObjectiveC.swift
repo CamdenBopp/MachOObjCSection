@@ -44,7 +44,8 @@ enum ObjectiveCSymbolNameRecognition {
 
 /// Registers ``SymbolLanguage/objectiveC``. `MachOObjCSectionC`'s
 /// constructor calls it once, when the image loads.
+// Public so an optimized build keeps the symbol: its only caller is C.
 @_cdecl("objc_section_register_symbol_language")
-func registerObjectiveCSymbolLanguage() {
+public func registerObjectiveCSymbolLanguage() {
     SymbolLanguageRegistry.shared.register(.objectiveC, where: ObjectiveCSymbolNameRecognition.recognizes)
 }
