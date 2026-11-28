@@ -84,9 +84,10 @@ extension MachOFile {
     func relativeListLocation(
         for entry: RelativeListListEntry
     ) -> (image: MachOFile, cache: DyldCache, fileOffset: UInt64)? {
-        let offset: UInt64 = numericCast(entry.offset + entry.listOffset)
-
-        guard let cache,
+        // A standalone file has no cache, and so no list of lists at all;
+        // the entry's offsets are file bytes and may sum to nothing valid.
+        let (sum, overflow) = entry.offset.addingReportingOverflow(entry.listOffset)
+        guard let cache, !overflow, let offset = UInt64(exactly: sum),
               let located = cache._machO(at: entry.imageIndex) else {
             return nil
         }

@@ -48,13 +48,16 @@ extension ObjCMethodRelativeListList {
 
 extension ObjCMethodRelativeListList {
     public func list(in machO: MachOFile, for entry: Entry) -> (MachOFile, List)? {
-        let offset: UInt64 = numericCast(entry.offset + entry.listOffset)
-
-        guard let location = machO.relativeListLocation(for: entry) else {
+        // The entry's offsets are file bytes: a sum that is negative or
+        // overflows names no list, and a header outside the file is none.
+        let (sum, overflow) = entry.offset.addingReportingOverflow(entry.listOffset)
+        guard !overflow, let offset = UInt64(exactly: sum),
+              let location = machO.relativeListLocation(for: entry) else {
             return nil
         }
 
-        let header: List.Header = location.cache.fileHandle.read(offset: location.fileOffset)
+        let read: List.Header? = location.cache.fileHandle.read(offset: location.fileOffset)
+        guard let header = read else { return nil }
         let list = List(
             offset: numericCast(offset),
             header: header,
